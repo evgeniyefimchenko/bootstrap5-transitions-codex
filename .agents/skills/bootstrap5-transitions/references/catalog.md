@@ -1,6 +1,6 @@
 # Bootstrap 5 Transitions Skill Catalog
 
-Generated from `scripts/effects.mjs`. Every entry maps one CSS class to one copy-paste snippet. Entries marked `Requires JS: yes` also require `assets/js/bootstrap5-transitions.js` after the Bootstrap bundle.
+Generated from repository effect metadata. Every entry maps one CSS class to one copy-paste snippet. Entries marked `Requires JS: yes` also require `assets/js/bootstrap5-transitions.js` after the Bootstrap bundle.
 
 ## Summary
 

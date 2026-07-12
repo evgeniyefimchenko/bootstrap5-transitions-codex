@@ -1,8 +1,12 @@
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { coreEffects, effects, extendedEffects } from "./effects.mjs";
 
-const root = resolve(import.meta.dirname, "..");
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const skillRoot = ".agents/skills/bootstrap5-transitions";
+const skillSnippetsRoot = `${skillRoot}/snippets`;
+const demoDataPath = "demo/assets/js/effects-data.js";
 const checkOnly = process.argv.includes("--check");
 const changedFiles = [];
 
@@ -59,8 +63,8 @@ async function removeStaleSnippets() {
     return;
   }
 
-  const expectedSnippets = new Set(effects.map((effect) => effect.snippetPath));
-  const currentSnippets = (await walk("snippets")).filter((file) => file.endsWith(".html"));
+  const expectedSnippets = new Set(effects.map((effect) => `${skillRoot}/${effect.snippetPath}`));
+  const currentSnippets = (await walk(skillSnippetsRoot)).filter((file) => file.endsWith(".html"));
   await Promise.all(
     currentSnippets
       .filter((file) => !expectedSnippets.has(file))
@@ -589,7 +593,7 @@ function catalogFor(items, heading) {
   return [
     `# ${heading}`,
     "",
-    "Generated from `scripts/effects.mjs`. Every entry maps one CSS class to one copy-paste snippet. Entries marked `Requires JS: yes` also require `assets/js/bootstrap5-transitions.js` after the Bootstrap bundle.",
+    "Generated from repository effect metadata. Every entry maps one CSS class to one copy-paste snippet. Entries marked `Requires JS: yes` also require `assets/js/bootstrap5-transitions.js` after the Bootstrap bundle.",
     "",
     "## Summary",
     "",
@@ -602,18 +606,10 @@ function catalogFor(items, heading) {
 await removeStaleSnippets();
 
 for (const effect of effects) {
-  await write(effect.snippetPath, snippetFor(effect));
+  await write(`${skillRoot}/${effect.snippetPath}`, snippetFor(effect));
 }
 
-await write(
-  "references/catalog.md",
-  catalogFor(effects, "Bootstrap 5 Transitions Catalog"),
-);
-
-await write(
-  ".agents/skills/bootstrap5-transitions/references/catalog.md",
-  catalogFor(effects, "Bootstrap 5 Transitions Skill Catalog"),
-);
+await write(`${skillRoot}/references/catalog.md`, catalogFor(effects, "Bootstrap 5 Transitions Skill Catalog"));
 
 const clientEffects = effects.map((effect) => ({
   ...effect,
@@ -621,7 +617,7 @@ const clientEffects = effects.map((effect) => ({
 }));
 
 await write(
-  "assets/js/effects-data.js",
+  demoDataPath,
   `window.bsxEffects = ${JSON.stringify(clientEffects, null, 2)};`,
 );
 

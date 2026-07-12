@@ -6,6 +6,27 @@
 
 Главная идея простая: подключить CSS-файл, добавить один `bsx-*` класс к Bootstrap-разметке и получить готовый эффект без переписывания компонента.
 
+## Установка в Codex
+
+Установите Agent Skill по точному URL каталога:
+
+```text
+$skill-installer install https://github.com/evgeniyefimchenko/bootstrap5-transitions-codex/tree/main/.agents/skills/bootstrap5-transitions
+```
+
+После установки перезапустите Codex или откройте новую сессию.
+
+Проверка:
+
+```text
+Use $bootstrap5-transitions.
+Add a safe CSS-only press effect to a Bootstrap 5 button.
+```
+
+Корневой URL репозитория не является URL каталога skill. Устанавливать нужно именно `.agents/skills/bootstrap5-transitions`.
+
+Каталог skill самодостаточный: production CSS, Vanilla JS runtime, references и snippets находятся внутри установленного skill. `demo/assets/js/demo.js` нужен только демо-странице и не является production-зависимостью.
+
 ## Для кого этот проект
 
 Проект подходит разработчикам, которые уже используют Bootstrap 5 и хотят быстро улучшить визуальную отзывчивость интерфейса.
@@ -57,7 +78,7 @@ extended  — дополнительные эффекты для более сп
 Подключите CSS:
 
 ```html
-<link rel="stylesheet" href="assets/css/bootstrap5-transitions.css">
+<link rel="stylesheet" href=".agents/skills/bootstrap5-transitions/assets/css/bootstrap5-transitions.css">
 ```
 
 Добавьте нужный класс к Bootstrap-компоненту:
@@ -74,10 +95,10 @@ extended  — дополнительные эффекты для более сп
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-<script src="assets/js/bootstrap5-transitions.js"></script>
+<script src=".agents/skills/bootstrap5-transitions/assets/js/bootstrap5-transitions.js"></script>
 ```
 
-Runtime обслуживает только необходимые состояния: показ toast, loading/success кнопок, изменение строк и счётчиков, drag-состояние файла и scroll reveal. `assets/js/demo.js` нужен только странице каталога и не должен подключаться в приложении.
+Runtime обслуживает только необходимые состояния: показ toast, loading/success кнопок, изменение строк и счётчиков, drag-состояние файла и scroll reveal. `demo/assets/js/demo.js` нужен только странице каталога и не должен подключаться в приложении.
 
 ## Пример: модальное окно
 
@@ -248,17 +269,17 @@ bsx-modal-scale
 * сохранять Bootstrap 5 разметку, lifecycle, `data-bs-*`, ARIA, labels и live regions;
 * не добавлять jQuery, frontend frameworks, animation libraries, build tooling или production dependencies;
 * использовать CSS-first подход и `bsx-*` классы;
-* подключать `assets/js/bootstrap5-transitions.js` только для эффектов с `Requires JS: yes`;
-* не использовать `assets/js/demo.js` в production snippets;
+* подключать `.agents/skills/bootstrap5-transitions/assets/js/bootstrap5-transitions.js` только для эффектов с `Requires JS: yes`;
+* не использовать `demo/assets/js/demo.js` в production snippets;
 * не использовать `transition: all` и не анимировать layout-свойства;
 * проверять reduced motion, keyboard accessibility, focus visibility и контраст.
 
 ## Как использовать вручную
 
 1. Найдите подходящий эффект в каталоге.
-2. Подключите `assets/css/bootstrap5-transitions.css`.
+2. Подключите `.agents/skills/bootstrap5-transitions/assets/css/bootstrap5-transitions.css`.
 3. Добавьте нужный `bsx-*` класс к Bootstrap-компоненту.
-4. Для эффекта с `Requires JS: yes` подключите `assets/js/bootstrap5-transitions.js`.
+4. Для эффекта с `Requires JS: yes` подключите `.agents/skills/bootstrap5-transitions/assets/js/bootstrap5-transitions.js`.
 5. Проверьте поведение, клавиатуру, ARIA и reduced motion.
 6. При необходимости настройте CSS-переменные длительности и easing.
 
@@ -300,31 +321,33 @@ bsx-modal-scale
 ## Структура проекта
 
 ```text
-assets/
-  css/
-    bootstrap5-transitions.css
-    core.css
-    extended.css
-  js/
-    bootstrap5-transitions.js
-    demo.js
-    effects-data.js
-
-snippets/
-  core/
-  extended/
-
-references/
-  catalog.md
-  bootstrap5-rules.md
-  usage-examples.md
-  reduced-motion.md
-  codex-usage.md
-
 .agents/
   skills/
     bootstrap5-transitions/
       SKILL.md
+      assets/
+        css/
+          bootstrap5-transitions.css
+          core.css
+          extended.css
+        js/
+          bootstrap5-transitions.js
+      references/
+        catalog.md
+        decision-table.md
+        implementation-rules.md
+      snippets/
+        core/
+        extended/
+
+demo/
+  assets/
+    js/
+      demo.js
+      effects-data.js
+
+scripts/
+index.html
 ```
 
 ## Когда использовать

@@ -283,7 +283,7 @@
     }
 
     if (event.target.closest("[data-copy-import]")) {
-      ee_copyText('<link rel="stylesheet" href="assets/css/bootstrap5-transitions.css">', "CSS import");
+      ee_copyText('<link rel="stylesheet" href=".agents/skills/bootstrap5-transitions/assets/css/bootstrap5-transitions.css">', "CSS import");
     }
   });
 

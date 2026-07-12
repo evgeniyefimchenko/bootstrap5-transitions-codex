@@ -24,7 +24,7 @@
 ## Toast
 
 - If effect requires JS, ensure `assets/js/bootstrap5-transitions.js` is loaded after Bootstrap Bundle.
-- Do not use `assets/js/demo.js` in production snippets.
+- Do not use demo-only runtime in production snippets.
 - Preserve `.toast.show`, `role`, `aria-live`, and `aria-atomic`.
 
 ## Tables
@@ -59,4 +59,5 @@
 - For filters and search, prefer `bsx-filter-applied-flash`, `bsx-filter-chip-remove`, `bsx-search-results-reveal`, or `bsx-search-loading-line`.
 - For data refresh, prefer `bsx-data-table-refresh`, `bsx-data-card-refresh`, or `bsx-data-diff-highlight`.
 - Keep feedback close to the changed control or row. Avoid page-level reveal effects in dense admin screens.
-- If a selected effect has `Requires JS: yes`, use only `assets/js/bootstrap5-transitions.js`; never use `assets/js/demo.js`.
+- If a selected effect has `Requires JS: yes`, use only `assets/js/bootstrap5-transitions.js`; never use demo-only runtime.
+s`.

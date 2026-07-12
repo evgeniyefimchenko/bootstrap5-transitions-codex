@@ -22,21 +22,25 @@ It also ships a Codex Agent Skill that helps apply those classes safely to exist
 - Prefer `transform` and `opacity`.
 - Do not use `transition: all`.
 - Do not animate layout properties.
-- Do not use `assets/js/demo.js` in production snippets.
+- Do not use `demo/assets/js/demo.js` in production snippets.
 - All custom classes must use the `bsx-` prefix.
 - Keep snippets copy-paste friendly and mobile-first.
 
 ## File Rules
 
-- Core effects go to `assets/css/core.css`.
-- Extended effects go to `assets/css/extended.css`.
-- All CSS is imported from `assets/css/bootstrap5-transitions.css`.
-- Reusable runtime behavior goes to `assets/js/bootstrap5-transitions.js`.
-- Catalog/demo-only behavior goes to `assets/js/demo.js`.
-- Core snippets go to `snippets/core/{category}/`.
-- Extended snippets go to `snippets/extended/{category}/`.
-- Documentation goes to `references/`.
-- Codex skill files go to `.agents/skills/bootstrap5-transitions/`.
+- Canonical production CSS lives in `.agents/skills/bootstrap5-transitions/assets/css/`.
+- Core effects go to `.agents/skills/bootstrap5-transitions/assets/css/core.css`.
+- Extended effects go to `.agents/skills/bootstrap5-transitions/assets/css/extended.css`.
+- All production CSS is imported from `.agents/skills/bootstrap5-transitions/assets/css/bootstrap5-transitions.css`.
+- Reusable runtime behavior goes to `.agents/skills/bootstrap5-transitions/assets/js/bootstrap5-transitions.js`.
+- References live in `.agents/skills/bootstrap5-transitions/references/`.
+- Core snippets go to `.agents/skills/bootstrap5-transitions/snippets/core/{category}/`.
+- Extended snippets go to `.agents/skills/bootstrap5-transitions/snippets/extended/{category}/`.
+- Demo-only code goes outside the skill, currently in `demo/assets/js/`.
+- Catalog/demo-only behavior goes to `demo/assets/js/demo.js`.
+- Generated demo effect data goes to `demo/assets/js/effects-data.js`.
+- `SKILL.md` links must stay inside `.agents/skills/bootstrap5-transitions/`; do not add `../` links.
+- Canonical source must be single: do not keep independent root copies of production CSS, runtime JS, references, or snippets.
 
 ## Before Finishing
 

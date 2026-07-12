@@ -19,5 +19,8 @@ jobs:
         with:
           node-version: 22
 
-      - name: Validate generated assets and snippets
+      - name: Generate skill assets
+        run: npm run generate --if-present
+
+      - name: Validate generated assets, snippets, and standalone skill
         run: npm test

@@ -13,7 +13,7 @@ For catalog entries marked `Requires JS: yes`, load the runtime after Bootstrap 
 <script src="assets/js/bootstrap5-transitions.js"></script>
 ```
 
-Do not load `assets/js/demo.js` in an application. It only renders and filters the repository demo.
+Do not load demo-only runtime in an application. It only renders and filters the repository demo.
 
 ## Modal
 
@@ -64,3 +64,4 @@ Do not load `assets/js/demo.js` in an application. It only renders and filters t
   <table class="table"><tbody><tr><td>Order #42</td></tr></tbody></table>
 </div>
 ```
+`

@@ -103,51 +103,26 @@ For dense admin interfaces, prefer:
 7. Preserve Bootstrap behavior, ARIA, `data-bs-*`, and business logic.
 8. Search `references/catalog.md` for the closest effect.
 9. Use `references/decision-table.md` when the best effect is not obvious.
-10. Read `references/implementation-rules.md` for component-specific constraints.
-11. Read `references/motion-quality.md`, `references/visual-polish.md`, and `references/color-contrast.md` when adjusting effect behavior or CSS.
-12. Check `Requires JS` in the catalog. When it is `yes`, include or adapt `assets/js/bootstrap5-transitions.js`; never depend on `assets/js/demo.js`.
-13. Add custom Vanilla JS only when the runtime behavior does not match the application's state model.
-14. Verify keyboard behavior, ARIA state, Bootstrap lifecycle, contrast, focus visibility, and reduced-motion behavior.
-15. Report the result using the Before/After format in `references/review-format.md`.
+10. Read the selected HTML snippet under `snippets/core/` or `snippets/extended/`.
+11. Use production CSS from `assets/css/bootstrap5-transitions.css`.
+12. Read `references/implementation-rules.md` for component-specific constraints.
+13. Read `references/motion-quality.md`, `references/visual-polish.md`, and `references/color-contrast.md` when adjusting effect behavior or CSS.
+14. Check `Requires JS` in the catalog. When it is `yes`, include or adapt `assets/js/bootstrap5-transitions.js`; never depend on demo-only runtime.
+15. Add custom Vanilla JS only when the runtime behavior does not match the application's state model.
+16. Verify `prefers-reduced-motion`, keyboard access, focus visibility, contrast, ARIA state, and Bootstrap lifecycle.
+17. Report the result using the Before/After format in `references/review-format.md`.
 
-## Decision Table
+## Reference Files
 
-| User asks for | Prefer |
-|---|---|
-| modal animation | `bsx-modal-scale`, `bsx-modal-slide-up`, `bsx-modal-blur-backdrop` |
-| confirmation modal | `bsx-modal-danger-confirm`, `bsx-modal-success-confirm` |
-| mobile modal sheet | `bsx-modal-sheet-mobile` |
-| dropdown animation | `bsx-dropdown-soft`, `bsx-dropdown-slide-down`, `bsx-dropdown-scale` |
-| animated menu items | `bsx-dropdown-menu-stagger` |
-| offcanvas animation | `bsx-offcanvas-soft`, `bsx-offcanvas-mobile-sheet` |
-| toast animation | `bsx-toast-slide-right`, `bsx-toast-pop`, `bsx-toast-stack-pop` |
-| success or error toast | `bsx-toast-success-pop`, `bsx-toast-error-shake` |
-| alert animation | `bsx-alert-reveal`, `bsx-alert-slide-down`, `bsx-alert-shake` |
-| button feedback | `bsx-button-press`, `bsx-button-hover-lift`, `bsx-button-success-pop` |
-| loading button | `bsx-button-loading-spinner`, `bsx-button-loading-dots` |
-| form validation | `bsx-form-invalid-shake`, `bsx-form-valid-check` |
-| card hover | `bsx-card-hover-lift`, `bsx-card-hover-scale`, `bsx-card-hover-shadow` |
-| tabs | `bsx-tabs-fade`, `bsx-tabs-underline-slide` |
-| accordion | `bsx-accordion-icon-rotate`, `bsx-accordion-body-fade` |
-| navbar or sidebar | `bsx-navbar-link-hover-line`, `bsx-sidebar-item-active-marker` |
-| badge or counter | `bsx-badge-pop`, `bsx-counter-bump`, `bsx-metric-card-update` |
-| table row feedback | `bsx-table-row-hover`, `bsx-table-row-update-flash` |
-| skeleton loader | `bsx-skeleton-shimmer`, `bsx-skeleton-pulse` |
-| page loading | `bsx-page-loading-fade` |
-| admin breadcrumb or record path | `bsx-breadcrumb-current-marker`, `bsx-breadcrumb-path-update`, `bsx-breadcrumb-context-return` |
-| paged table navigation | `bsx-pagination-active-marker`, `bsx-pagination-loading-page`, `bsx-pagination-disabled-soft` |
-| segmented controls or density toggle | `bsx-button-group-active-marker`, `bsx-button-group-density-switch`, `bsx-button-group-filter-active` |
-| input group feedback | `bsx-input-group-focus-ring`, `bsx-input-group-copy-confirm`, `bsx-input-group-validation-sync` |
-| clear, close, or dismiss affordance | `bsx-close-button-hover-ring`, `bsx-close-button-clear-filter`, `bsx-close-button-confirm-pending` |
-| CRUD table row create/save/delete | `bsx-crud-row-create`, `bsx-crud-row-save-pending`, `bsx-crud-row-save-success`, `bsx-crud-delete-confirm-row` |
-| inline edit or dirty row | `bsx-crud-inline-edit-focus`, `bsx-crud-inline-edit-dirty`, `bsx-state-unsaved-changes` |
-| bulk actions toolbar | `bsx-crud-bulk-toolbar-reveal`, `bsx-button-group-bulk-ready`, `bsx-mobile-bulk-action-bar` |
-| filters and search | `bsx-filter-panel-reveal`, `bsx-filter-chip-active`, `bsx-search-results-update`, `bsx-search-no-results-state` |
-| form wizard | `bsx-form-wizard-step-current`, `bsx-form-wizard-step-complete`, `bsx-form-wizard-step-error`, `bsx-form-wizard-progress-sync` |
-| save, success, error, empty, locked states | `bsx-state-empty-reveal`, `bsx-state-success-inline`, `bsx-state-error-inline`, `bsx-state-locked-record` |
-| data loading in admin screens | `bsx-data-loading-table-overlay`, `bsx-data-loading-card-overlay`, `bsx-data-loading-row-skeleton`, `bsx-data-loading-inline-spinner` |
-| notification inbox | `bsx-notification-center-panel`, `bsx-notification-item-unread`, `bsx-notification-item-priority`, `bsx-notification-empty-state` |
-| mobile admin workflow | `bsx-mobile-sticky-save-bar`, `bsx-mobile-filter-sheet`, `bsx-mobile-inline-error`, `bsx-mobile-bottom-nav-active` |
+- `references/catalog.md` lists all effects, metadata, snippets, and JS requirements.
+- `references/decision-table.md` maps common requests to preferred classes.
+- `references/admin-ui-patterns.md` covers dense admin, CRUD, filter, save, and error scenarios.
+- `references/codex-recipes.md` contains reusable prompting recipes.
+- `references/implementation-rules.md` defines component-specific Bootstrap constraints.
+- `references/review-format.md` defines the expected Before/After report shape.
+- `assets/css/bootstrap5-transitions.css` imports all production CSS.
+- `assets/js/bootstrap5-transitions.js` is the only reusable production runtime.
+- `snippets/core/` and `snippets/extended/` contain copy-paste Bootstrap 5 snippets.
 
 ## Avoid
 
@@ -156,7 +131,7 @@ For dense admin interfaces, prefer:
 - Do not remove Bootstrap classes or ARIA attributes.
 - Do not duplicate an existing effect under a new name.
 - Do not copy a `data-bsx-action` snippet without its documented runtime dependency.
-- Do not use `assets/js/demo.js` as an application dependency.
+- Do not use demo-only runtime as an application dependency.
 - Do not add new production dependencies, build tools, or framework-specific code.
 - Do not make motion the only signal for validation, loading, success, or error state.
 

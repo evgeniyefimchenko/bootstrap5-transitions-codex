@@ -1,8 +1,11 @@
 import { access, readFile, readdir } from "node:fs/promises";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { coreEffects, effects, extendedEffects } from "./effects.mjs";
 
-const root = resolve(import.meta.dirname, "..");
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const skillRoot = ".agents/skills/bootstrap5-transitions";
+const demoRoot = "demo";
 const errors = [];
 
 async function read(relativePath) {
@@ -25,10 +28,16 @@ function assert(condition, message) {
 }
 
 async function walk(relativePath) {
-  const entries = await readdir(resolve(root, relativePath), { withFileTypes: true });
+  let entries = [];
+  try {
+    entries = await readdir(resolve(root, relativePath), { withFileTypes: true });
+  } catch {
+    return [];
+  }
+
   const files = [];
   for (const entry of entries) {
-    const child = `${relativePath}/${entry.name}`;
+    const child = `${relativePath}/${entry.name}`.replaceAll("\\", "/");
     if (entry.isDirectory()) {
       files.push(...await walk(child));
     } else {
@@ -38,47 +47,74 @@ async function walk(relativePath) {
   return files;
 }
 
+function catalogBlockFor(source, effectName) {
+  const start = source.indexOf(`## ${effectName}`);
+  if (start === -1) {
+    return "";
+  }
+  const next = source.indexOf("\n## ", start + 1);
+  return source.slice(start, next === -1 ? source.length : next);
+}
+
+function localSkillPathsFrom(skillText) {
+  const paths = new Set();
+  for (const match of skillText.matchAll(/`([^`\n]+)`/g)) {
+    const value = match[1].trim();
+    if (
+      /^(?:assets|references|snippets)\//.test(value)
+      && !value.endsWith("...")
+      && !value.includes("*")
+    ) {
+      paths.add(value);
+    }
+  }
+  return [...paths];
+}
+
 const requiredFiles = [
   "AGENTS.md",
   "README.md",
   "LICENSE",
   "package.json",
   "index.html",
-  "assets/css/bootstrap5-transitions.css",
-  "assets/css/core.css",
-  "assets/css/extended.css",
-  "assets/js/bootstrap5-transitions.js",
-  "assets/js/demo.js",
-  "assets/js/effects-data.js",
-  "references/catalog.md",
-  "references/bootstrap5-rules.md",
-  "references/usage-examples.md",
-  "references/reduced-motion.md",
-  "references/codex-usage.md",
-  "references/admin-ui-patterns.md",
-  "references/codex-recipes.md",
-  ".agents/skills/bootstrap5-transitions/SKILL.md",
-  ".agents/skills/bootstrap5-transitions/agents/openai.yaml",
-  ".agents/skills/bootstrap5-transitions/references/catalog.md",
-  ".agents/skills/bootstrap5-transitions/references/decision-table.md",
-  ".agents/skills/bootstrap5-transitions/references/implementation-rules.md",
-  ".agents/skills/bootstrap5-transitions/references/motion-quality.md",
-  ".agents/skills/bootstrap5-transitions/references/visual-polish.md",
-  ".agents/skills/bootstrap5-transitions/references/color-contrast.md",
-  ".agents/skills/bootstrap5-transitions/references/review-format.md",
-  ".agents/skills/bootstrap5-transitions/references/admin-ui-patterns.md",
-  ".agents/skills/bootstrap5-transitions/references/codex-recipes.md",
+  "demo/assets/js/demo.js",
+  "demo/assets/js/effects-data.js",
+  `${skillRoot}/SKILL.md`,
+  `${skillRoot}/agents/openai.yaml`,
+  `${skillRoot}/assets/css/bootstrap5-transitions.css`,
+  `${skillRoot}/assets/css/core.css`,
+  `${skillRoot}/assets/css/extended.css`,
+  `${skillRoot}/assets/js/bootstrap5-transitions.js`,
+  `${skillRoot}/references/catalog.md`,
+  `${skillRoot}/references/decision-table.md`,
+  `${skillRoot}/references/implementation-rules.md`,
+  `${skillRoot}/references/motion-quality.md`,
+  `${skillRoot}/references/visual-polish.md`,
+  `${skillRoot}/references/color-contrast.md`,
+  `${skillRoot}/references/review-format.md`,
+  `${skillRoot}/references/admin-ui-patterns.md`,
+  `${skillRoot}/references/codex-recipes.md`,
+  `${skillRoot}/references/bootstrap5-rules.md`,
+  `${skillRoot}/references/usage-examples.md`,
+  `${skillRoot}/references/reduced-motion.md`,
+  `${skillRoot}/references/codex-usage.md`,
 ];
 
 for (const file of requiredFiles) {
   assert(await exists(file), `Missing required file: ${file}`);
 }
 
+assert(!await exists("assets"), "Root assets directory must not contain canonical production files");
+assert(!await exists("references"), "Root references directory must not duplicate skill references");
+assert(!await exists("snippets"), "Root snippets directory must not duplicate skill snippets");
+assert(await exists(`${skillRoot}/snippets/core`), "Skill snippets/core directory is missing");
+assert(await exists(`${skillRoot}/snippets/extended`), "Skill snippets/extended directory is missing");
+
 const markdownYamlFiles = [
   "AGENTS.md",
   "README.md",
-  ...(await walk("references")).filter((file) => /\.(?:md|ya?ml)$/i.test(file)),
-  ...(await walk(".agents/skills/bootstrap5-transitions")).filter((file) => /\.(?:md|ya?ml)$/i.test(file)),
+  ...(await walk(`${skillRoot}/references`)).filter((file) => /\.(?:md|ya?ml)$/i.test(file)),
+  ...(await walk(skillRoot)).filter((file) => /\.(?:md|ya?ml)$/i.test(file)),
 ];
 
 for (const file of markdownYamlFiles) {
@@ -87,20 +123,19 @@ for (const file of markdownYamlFiles) {
   assert(longLineIndex === -1, `${file}:${longLineIndex + 1} has a line longer than 1000 characters`);
 }
 
-const coreCss = await read("assets/css/core.css");
-const extendedCss = await read("assets/css/extended.css");
-const aggregateCss = await read("assets/css/bootstrap5-transitions.css");
-const catalog = await read("references/catalog.md");
-const skillCatalog = await read(".agents/skills/bootstrap5-transitions/references/catalog.md");
-const skill = await read(".agents/skills/bootstrap5-transitions/SKILL.md");
-const openaiYaml = await read(".agents/skills/bootstrap5-transitions/agents/openai.yaml");
+const coreCss = await read(`${skillRoot}/assets/css/core.css`);
+const extendedCss = await read(`${skillRoot}/assets/css/extended.css`);
+const aggregateCss = await read(`${skillRoot}/assets/css/bootstrap5-transitions.css`);
+const catalog = await read(`${skillRoot}/references/catalog.md`);
+const skill = await read(`${skillRoot}/SKILL.md`);
+const openaiYaml = await read(`${skillRoot}/agents/openai.yaml`);
 const catalogLf = catalog.replace(/\r\n/g, "\n");
-const skillCatalogLf = skillCatalog.replace(/\r\n/g, "\n");
 const skillLf = skill.replace(/\r\n/g, "\n");
 const openaiYamlLf = openaiYaml.replace(/\r\n/g, "\n");
 const index = await read("index.html");
 const readme = await read("README.md");
-const runtimeJs = await read("assets/js/bootstrap5-transitions.js");
+const agents = await read("AGENTS.md");
+const runtimeJs = await read(`${skillRoot}/assets/js/bootstrap5-transitions.js`);
 const packageJson = JSON.parse(await read("package.json"));
 
 const appliedUxCategories = [
@@ -232,15 +267,6 @@ const requiredScenarioEffects = new Set([
   "mobile-filter-sheet",
 ]);
 
-function catalogBlockFor(source, effectName) {
-  const start = source.indexOf(`## ${effectName}`);
-  if (start === -1) {
-    return "";
-  }
-  const next = source.indexOf("\n## ", start + 1);
-  return source.slice(start, next === -1 ? source.length : next);
-}
-
 assert(coreEffects.length === 82, `Expected 82 core effects, found ${coreEffects.length}`);
 assert(appliedUxEffects.length === 89, `Expected 89 applied UX effects, found ${appliedUxEffects.length}`);
 for (const category of appliedUxCategories) {
@@ -261,32 +287,39 @@ assert(aggregateCss.includes('@import "./extended.css";'), "Aggregate CSS does n
 assert(packageJson.license === "MIT", "package.json license must be MIT");
 assert(!packageJson.dependencies, "Production dependencies are not allowed");
 assert(index.includes("bootstrap@5.3.8"), "Demo must use the pinned Bootstrap 5.3 CDN");
-assert(index.includes("assets/js/bootstrap5-transitions.js"), "Demo does not load the reusable runtime");
-assert(index.includes("assets/js/demo.js"), "Demo does not load assets/js/demo.js");
-assert(index.includes("assets/css/bootstrap5-transitions.css"), "Demo does not load aggregate CSS");
+assert(index.includes(`${skillRoot}/assets/js/bootstrap5-transitions.js`), "Demo does not load the reusable runtime from skill");
+assert(index.includes("demo/assets/js/demo.js"), "Demo does not load isolated demo.js");
+assert(index.includes("demo/assets/js/effects-data.js"), "Demo does not load isolated effects-data.js");
+assert(index.includes(`${skillRoot}/assets/css/bootstrap5-transitions.css`), "Demo does not load aggregate CSS from skill");
 assert(
-  index.indexOf("bootstrap.bundle.min.js") < index.indexOf("assets/js/bootstrap5-transitions.js")
-    && index.indexOf("assets/js/bootstrap5-transitions.js") < index.indexOf("assets/js/demo.js"),
+  index.indexOf("bootstrap.bundle.min.js") < index.indexOf(`${skillRoot}/assets/js/bootstrap5-transitions.js`)
+    && index.indexOf(`${skillRoot}/assets/js/bootstrap5-transitions.js`) < index.indexOf("demo/assets/js/demo.js"),
   "Demo scripts must load Bootstrap, reusable runtime, then demo.js",
 );
 assert(!readme.startsWith("```"), "README must not be wrapped in an outer code fence");
 assert(!readme.includes("\uFFFD"), "README contains invalid replacement characters");
 assert((readme.match(/^## Когда не подходит$/gm) ?? []).length === 1, "README contains duplicated tail sections");
 assert(!/```(?:jsx|vue|svelte|angular)|\$\([^)]*\)\.(?:addClass|removeClass|toggleClass)/i.test(readme), "README contains a forbidden framework example");
-assert(readme.includes("assets/js/bootstrap5-transitions.js"), "README does not explain the reusable runtime");
-assert(readme.includes("assets/js/demo.js"), "README does not distinguish demo-only JavaScript");
+assert(readme.includes("$skill-installer install https://github.com/evgeniyefimchenko/bootstrap5-transitions-codex/tree/main/.agents/skills/bootstrap5-transitions"), "README must include exact skill install URL");
+assert(readme.includes(`${skillRoot}/assets/js/bootstrap5-transitions.js`), "README does not explain the reusable runtime path");
+assert(readme.includes("demo/assets/js/demo.js"), "README does not distinguish demo-only JavaScript");
 assert(readme.includes("Agent Skill quality rules"), "README must include Agent Skill quality rules");
 assert(readme.includes("Scenario-first effect selection"), "README must explain scenario-first effect selection");
+assert(agents.includes(`${skillRoot}/assets/css/`), "AGENTS must describe canonical CSS location");
+assert(agents.includes(`${skillRoot}/snippets/`), "AGENTS must describe canonical snippets location");
 assert(skillLf.includes("## Effect Selection Metadata"), "Skill must explain effect selection metadata");
-assert(catalogLf.includes("| Class | Level | Component | Kind | Density | Risk | Requires JS |"), "Main catalog must include metadata columns");
-assert(skillCatalogLf.includes("| Class | Level | Component | Kind | Density | Risk | Requires JS |"), "Skill catalog must include metadata columns");
-assert((catalogLf.match(/^## /gm) ?? []).length >= 100, "Main catalog must contain at least 100 effect headings");
-assert((skillCatalogLf.match(/^## /gm) ?? []).length >= 100, "Skill catalog must contain at least 100 effect headings");
-assert((catalogLf.match(/^## /gm) ?? []).length >= effects.length, "Main catalog must contain one heading per effect");
-assert((skillCatalogLf.match(/^## /gm) ?? []).length >= effects.length, "Skill catalog must contain one heading per effect");
+assert(catalogLf.includes("| Class | Level | Component | Kind | Density | Risk | Requires JS |"), "Skill catalog must include metadata columns");
+assert((catalogLf.match(/^## /gm) ?? []).length >= 100, "Skill catalog must contain at least 100 effect headings");
+assert((catalogLf.match(/^## /gm) ?? []).length >= effects.length, "Skill catalog must contain one heading per effect");
 
 assert(/^---\nname:/.test(skillLf), "Skill frontmatter must start with multi-line YAML and name");
 assert(/\n---\n\n# Bootstrap 5 Transitions Skill/.test(skillLf), "Skill body must start after frontmatter with a blank line");
+assert(!skillLf.includes("../"), "Skill must not reference paths above its own root");
+assert(!skillLf.includes("assets/js/demo.js"), "Skill must not reference demo.js");
+
+for (const localPath of localSkillPathsFrom(skillLf)) {
+  assert(await exists(`${skillRoot}/${localPath}`), `Skill references missing local path: ${localPath}`);
+}
 
 assert(openaiYamlLf.split("\n").length >= 4, "openai.yaml must be multi-line YAML");
 assert(openaiYamlLf.includes("interface:\n  display_name:"), "openai.yaml must use a nested interface.display_name block");
@@ -310,6 +343,7 @@ if (frontmatterMatch) {
 
 for (const effect of effects) {
   const css = effect.level === "core" ? coreCss : extendedCss;
+  const snippetPath = `${skillRoot}/${effect.snippetPath}`;
   assert(effect.kind, `Missing kind: ${effect.name}`);
   assert(effect.density, `Missing density: ${effect.name}`);
   assert(effect.risk, `Missing risk: ${effect.name}`);
@@ -333,33 +367,32 @@ for (const effect of effects) {
   }
   assert(effect.bootstrapStates.every((state) => typeof state === "string" && state.length > 0), `Invalid bootstrapStates metadata for ${effect.name}`);
   assert(new RegExp(`\\.${effect.className}(?![a-z0-9-])`).test(css), `Missing CSS selector: .${effect.className}`);
-  assert(await exists(effect.snippetPath), `Missing snippet: ${effect.snippetPath}`);
-  if (await exists(effect.snippetPath)) {
-    const snippet = await read(effect.snippetPath);
-    assert(snippet.includes(effect.className), `Snippet does not use ${effect.className}: ${effect.snippetPath}`);
-    assert(!/\bonclick\s*=|\bonchange\s*=|\boninput\s*=/i.test(snippet), `Inline handler found: ${effect.snippetPath}`);
-    assert(!/\bdata-toggle\s*=|\bdata-target\s*=/i.test(snippet), `Bootstrap 4 data API found: ${effect.snippetPath}`);
+  assert(await exists(snippetPath), `Missing snippet: ${snippetPath}`);
+  if (await exists(snippetPath)) {
+    const snippet = await read(snippetPath);
+    assert(snippet.includes(effect.className), `Snippet does not use ${effect.className}: ${snippetPath}`);
+    assert(!/\bonclick\s*=|\bonchange\s*=|\boninput\s*=/i.test(snippet), `Inline handler found: ${snippetPath}`);
+    assert(!/\bdata-toggle\s*=|\bdata-target\s*=/i.test(snippet), `Bootstrap 4 data API found: ${snippetPath}`);
+    assert(!snippet.includes("demo.js"), `Production snippet references demo.js: ${snippetPath}`);
     assert(
       snippet.includes("assets/js/bootstrap5-transitions.js") === effect.requiresJs,
-      `Runtime dependency marker mismatch: ${effect.snippetPath}`,
+      `Runtime dependency marker mismatch: ${snippetPath}`,
     );
     assert(
       !snippet.includes("data-bsx-action") || effect.requiresJs,
-      `Snippet uses data-bsx-action but is marked CSS-only: ${effect.snippetPath}`,
+      `Snippet uses data-bsx-action but is marked CSS-only: ${snippetPath}`,
     );
   }
-  const mainBlock = catalogBlockFor(catalogLf, effect.name);
-  const skillBlock = catalogBlockFor(skillCatalogLf, effect.name);
-  assert(mainBlock, `Main catalog missing ${effect.name}`);
+  const skillBlock = catalogBlockFor(catalogLf, effect.name);
   assert(skillBlock, `Skill catalog missing ${effect.name}`);
-  assert(mainBlock.includes(`- Kind: ${effect.kind}`), `Main catalog kind mismatch: ${effect.name}`);
-  assert(mainBlock.includes(`- Density: ${effect.density}`), `Main catalog density mismatch: ${effect.name}`);
-  assert(mainBlock.includes(`- Risk: ${effect.risk}`), `Main catalog risk mismatch: ${effect.name}`);
-  assert(mainBlock.includes(`- Requires markup change: ${effect.requiresMarkupChange ? "true" : "false"}`), `Main catalog markup-change mismatch: ${effect.name}`);
-  assert(mainBlock.includes(`- Scenario: ${effect.scenario}`), `Main catalog scenario mismatch: ${effect.name}`);
-  assert(mainBlock.includes(`- Runtime behavior: ${effect.runtimeBehavior ?? "none"}`), `Main catalog runtime behavior mismatch: ${effect.name}`);
-  assert(mainBlock.includes(`- CSS properties: ${effect.cssProperties.join(", ")}`), `Main catalog cssProperties mismatch: ${effect.name}`);
-  assert(mainBlock.includes(`- Bootstrap states: ${effect.bootstrapStates.length ? effect.bootstrapStates.join(", ") : "none"}`), `Main catalog bootstrapStates mismatch: ${effect.name}`);
+  assert(skillBlock.includes(`- Kind: ${effect.kind}`), `Skill catalog kind mismatch: ${effect.name}`);
+  assert(skillBlock.includes(`- Density: ${effect.density}`), `Skill catalog density mismatch: ${effect.name}`);
+  assert(skillBlock.includes(`- Risk: ${effect.risk}`), `Skill catalog risk mismatch: ${effect.name}`);
+  assert(skillBlock.includes(`- Requires markup change: ${effect.requiresMarkupChange ? "true" : "false"}`), `Skill catalog markup-change mismatch: ${effect.name}`);
+  assert(skillBlock.includes(`- Scenario: ${effect.scenario}`), `Skill catalog scenario mismatch: ${effect.name}`);
+  assert(skillBlock.includes(`- Runtime behavior: ${effect.runtimeBehavior ?? "none"}`), `Skill catalog runtime behavior mismatch: ${effect.name}`);
+  assert(skillBlock.includes(`- CSS properties: ${effect.cssProperties.join(", ")}`), `Skill catalog cssProperties mismatch: ${effect.name}`);
+  assert(skillBlock.includes(`- Bootstrap states: ${effect.bootstrapStates.length ? effect.bootstrapStates.join(", ") : "none"}`), `Skill catalog bootstrapStates mismatch: ${effect.name}`);
 }
 
 for (const [name, css] of [["core.css", coreCss], ["extended.css", extendedCss]]) {
@@ -396,13 +429,13 @@ assert(
 );
 assert(!/\.bsx-sidebar-mini-expand\s*\{[^}]*(?:max-)?width[^}]*transition/s.test(extendedCss), "Sidebar mini expand must not animate width");
 
-const fullscreenSnippet = await read("snippets/extended/modal/modal-fullscreen-soft.html");
-const disabledSnippet = await read("snippets/extended/button/button-disabled-soft.html");
-const pressSnippet = await read("snippets/core/button/button-press.html");
-const stackToastSnippet = await read("snippets/core/toast/toast-stack-pop.html");
+const fullscreenSnippet = await read(`${skillRoot}/snippets/extended/modal/modal-fullscreen-soft.html`);
+const disabledSnippet = await read(`${skillRoot}/snippets/extended/button/button-disabled-soft.html`);
+const pressSnippet = await read(`${skillRoot}/snippets/core/button/button-press.html`);
+const stackToastSnippet = await read(`${skillRoot}/snippets/core/toast/toast-stack-pop.html`);
 assert(fullscreenSnippet.includes("modal-fullscreen"), "Fullscreen modal snippet lacks .modal-fullscreen");
 assert(/\bdisabled\b/.test(disabledSnippet), "Disabled button snippet lacks the disabled state");
-assert(!pressSnippet.includes("data-bsx-action"), "CSS-only button snippet should not require demo JavaScript");
+assert(!pressSnippet.includes("data-bsx-action"), "CSS-only button snippet should not require reusable JavaScript");
 assert((stackToastSnippet.match(/\bclass="toast(?:\s|")/g) ?? []).length >= 2, "Toast stack snippet must contain at least two toasts");
 
 const runtimeActions = new Set(
@@ -424,9 +457,14 @@ const requiredRuntimeActions = [
 ];
 const snippetActions = new Set();
 
+const skillFiles = await walk(skillRoot);
+assert(!skillFiles.some((file) => /(?:^|\/)demo\.js$/i.test(file)), "Skill package must not contain demo.js");
+assert(!skillFiles.some((file) => /(?:^|\/)effects-data\.js$/i.test(file)), "Skill package must not contain demo effects-data.js");
+
 const sourceFiles = [
-  ...(await walk("assets")).filter((file) => /\.(css|js)$/i.test(file)),
-  ...(await walk("snippets")).filter((file) => /\.html$/i.test(file)),
+  ...(await walk(`${skillRoot}/assets`)).filter((file) => /\.(css|js)$/i.test(file)),
+  ...(await walk(`${skillRoot}/snippets`)).filter((file) => /\.html$/i.test(file)),
+  ...(await walk(demoRoot)).filter((file) => /\.(css|js|html)$/i.test(file)),
   "index.html",
   "package.json",
 ];
@@ -436,7 +474,7 @@ for (const file of sourceFiles) {
   assert(!/<script[^>]+jquery|from\s+["'](?:react|vue|svelte|angular|gsap)|animate\.css|framer-motion/i.test(source), `Forbidden dependency reference in ${file}`);
   assert(!/\bdata-toggle\s*=|\bdata-target\s*=/i.test(source), `Bootstrap 4 data API in ${file}`);
   assert(!/\b(?:TODO|FIXME|PLACEHOLDER)\b/.test(source), `Temporary marker in ${file}`);
-  if (file.endsWith(".html")) {
+  if (file.endsWith(".html") && file.includes(`${skillRoot}/snippets/`)) {
     for (const match of source.matchAll(/data-bsx-action="([^"]+)"/g)) {
       snippetActions.add(match[1]);
     }
@@ -451,7 +489,7 @@ for (const action of requiredRuntimeActions) {
   assert(runtimeActions.has(action), `Reusable runtime missing required action "${action}"`);
 }
 
-const snippetFiles = (await walk("snippets")).filter((file) => file.endsWith(".html"));
+const snippetFiles = (await walk(`${skillRoot}/snippets`)).filter((file) => file.endsWith(".html"));
 assert(snippetFiles.length === effects.length, `Expected ${effects.length} snippets, found ${snippetFiles.length}`);
 
 if (errors.length) {
@@ -460,5 +498,5 @@ if (errors.length) {
   process.exitCode = 1;
 } else {
   console.log(`Validation passed: ${coreEffects.length} core + ${extendedEffects.length} extended effects.`);
-  console.log(`${snippetFiles.length} snippets, complete CSS coverage, catalogs, demo, and skill are present.`);
+  console.log(`${snippetFiles.length} skill snippets, canonical assets, references, demo isolation, and metadata are valid.`);
 }

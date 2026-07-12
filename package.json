@@ -8,6 +8,7 @@
     "dev": "npx serve .",
     "generate": "node scripts/generate.mjs",
     "check": "node scripts/check.mjs",
+    "check:skill": "node scripts/check.mjs",
     "check:generated": "node scripts/generate.mjs --check",
     "test": "node scripts/check.mjs && node scripts/generate.mjs --check"
   },
