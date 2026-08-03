@@ -2,10 +2,12 @@
 
 Generated from repository effect metadata. Every entry maps one CSS class to one copy-paste snippet. Entries marked `Requires JS: yes` also require `assets/js/bootstrap5-transitions.js` after the Bootstrap bundle.
 
+**⚠️ Important:** Snippets with `data-bsx-action` attributes require the runtime script. See [`references/data-bsx-attributes.md`](data-bsx-attributes.md) for complete attribute documentation.
+
 ## Summary
 
-| Class | Level | Component | Kind | Density | Risk | Requires JS | Motion | CSS properties | Bootstrap states | Best for | Avoid for | Snippet |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Class | Level | Component | Kind | Density | Risk | Requires JS | Runtime Action | Motion | CSS properties | Bootstrap states | Best for | Avoid for | Snippet |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `bsx-modal-scale` | core | modal | feedback | marketing | safe | no | scale | `transform` | `.show` | dialogs and confirmations | dense repeated workflows | `snippets/core/modal/modal-scale.html` |
 | `bsx-modal-slide-up` | core | modal | entry | marketing | safe | no | translate | `transform` | `.show` | dialogs and confirmations | dense repeated workflows | `snippets/core/modal/modal-slide-up.html` |
 | `bsx-modal-blur-backdrop` | core | modal | feedback | marketing | medium | no | opacity | `opacity`, `filter` | `.show` | dialogs and confirmations | dense repeated workflows | `snippets/core/modal/modal-blur-backdrop.html` |
