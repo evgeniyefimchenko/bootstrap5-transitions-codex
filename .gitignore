@@ -1,10 +1,2 @@
-# Dependencies
-node_modules/
-
-# Editors
-.vscode/
-
-# Environment
-.env
-.env.
-*.env.*
+*.bundle
+*.patch
