@@ -255,3 +255,24 @@ If `data-bsx-action` elements don't work:
 - `references/catalog.md` - Full effect catalog with JS requirements
 - `references/usage-examples.md` - Basic usage patterns
 - `SKILL.md` - Complete skill documentation
+
+---
+
+## JavaScript API (window.bootstrap5Transitions)
+
+The runtime exposes a small JS API for effects that cannot be pure CSS:
+
+| Method | Signature | Description |
+|--------|-----------|-------------|
+| `particleBurst` | `bootstrap5Transitions.particleBurst(el, { count, spread, colors })` | Radial particle burst from element center. Requires `particles.css`. Options: `count` (1–60, default 16), `spread` (px, default 80), `colors` (array of CSS colors). Auto-cleanup after ~1.4s; honors `prefers-reduced-motion`. |
+| `confettiRain` | `bootstrap5Transitions.confettiRain(el, { count })` | Falling confetti pieces inside `el` (positioned relative). Requires `particles.css`. Options: `count` (1–120, default 40). Auto-cleanup after 4.5s. |
+
+**Always guard the call:**
+
+```javascript
+if (window.bootstrap5Transitions) {
+  bootstrap5Transitions.particleBurst(document.querySelector('.alert-success'));
+}
+```
+
+If the runtime is not loaded, elements remain visible without animation (graceful degradation).

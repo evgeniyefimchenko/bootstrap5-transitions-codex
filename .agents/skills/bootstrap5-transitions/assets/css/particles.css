@@ -1,5 +1,5 @@
-<!-- Bootstrap 5 Particle Effects -->
-<!-- Some effects require bootstrap5-transitions.js runtime -->
+/* Bootstrap 5 Particle Effects */
+/* Some effects require bootstrap5-transitions.js runtime */
 
 /* ========================================
    PARTICLE BURST - Celebration effect (Requires JS)
@@ -183,7 +183,16 @@
 
 /* ========================================
    CONFETTI RAIN - Requires JS for full effect
+   Triggered via: bootstrap5Transitions.confettiRain(element)
    ======================================== */
+.bsx-confetti-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 10;
+}
+
 .bsx-confetti-piece {
   position: absolute;
   width: 10px;

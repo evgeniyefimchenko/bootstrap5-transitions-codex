@@ -185,8 +185,11 @@ For dense admin interfaces, prefer:
   Order placed! 🎉
 </div>
 <script>
-// After AJAX success:
-bootstrap5Transitions.particleBurst(document.getElementById('success-message'));
+// After AJAX success (requires bootstrap5-transitions.js runtime loaded):
+if (window.bootstrap5Transitions) {
+  bootstrap5Transitions.particleBurst(document.getElementById('success-message'), { count: 20 });
+  // Also available: bootstrap5Transitions.confettiRain(element, { count: 40 });
+}
 </script>
 ```
 

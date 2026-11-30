@@ -458,6 +458,69 @@
     }
   });
 
+  // ---- Particle burst (requires particles.css) ----
+  function ee_particleBurst(element, options) {
+    if (!element) return;
+    const ee_opts = options || {};
+    const ee_count = Math.max(1, Math.min(60, ee_opts.count || 16));
+    const ee_spread = ee_opts.spread || 80;
+    const ee_colors = ee_opts.colors || [];
+    const ee_container = document.createElement("span");
+    ee_container.className = "bsx-particle-container bsx-particle-active";
+    ee_container.setAttribute("aria-hidden", "true");
+
+    const ee_reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    for (let i = 0; i < ee_count; i++) {
+      const ee_dot = document.createElement("span");
+      ee_dot.className = "bsx-particle";
+      const ee_angle = (Math.PI * 2 * i) / ee_count + Math.random() * 0.5;
+      const ee_dist = ee_spread * (0.5 + Math.random() * 0.7);
+      ee_dot.style.setProperty("--bsx-particle-x", Math.cos(ee_angle) * ee_dist + "px");
+      ee_dot.style.setProperty("--bsx-particle-y", Math.sin(ee_angle) * ee_dist + "px");
+      if (ee_colors.length) {
+        ee_dot.style.background = ee_colors[i % ee_colors.length];
+      }
+      if (ee_reduce) {
+        ee_dot.style.animationDuration = "0.6s";
+      }
+      ee_container.appendChild(ee_dot);
+    }
+
+    if (getComputedStyle(element).position === "static") {
+      element.style.position = "relative";
+    }
+    element.appendChild(ee_container);
+    setTimeout(() => ee_container.remove(), ee_reduce ? 800 : 1400);
+  }
+
+  function ee_confettiRain(element, options) {
+    if (!element) return;
+    const ee_opts = options || {};
+    const ee_count = Math.max(1, Math.min(120, ee_opts.count || 40));
+    const ee_layer = document.createElement("span");
+    ee_layer.className = "bsx-confetti-layer";
+    ee_layer.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < ee_count; i++) {
+      const ee_piece = document.createElement("span");
+      ee_piece.className = "bsx-confetti-piece";
+      ee_piece.style.left = Math.random() * 100 + "%";
+      ee_piece.style.animationDelay = (Math.random() * 1.2).toFixed(2) + "s";
+      ee_piece.style.animationDuration = (2 + Math.random() * 1.5).toFixed(2) + "s";
+      ee_layer.appendChild(ee_piece);
+    }
+    if (getComputedStyle(element).position === "static") {
+      element.style.position = "relative";
+    }
+    element.appendChild(ee_layer);
+    setTimeout(() => ee_layer.remove(), 4500);
+  }
+
+  window.bootstrap5Transitions = Object.freeze({
+    particleBurst: ee_particleBurst,
+    confettiRain: ee_confettiRain,
+  });
+
   window.bsxTransitions = Object.freeze({
     buttonState: ee_buttonState,
     changeTableRow: ee_changeTableRow,

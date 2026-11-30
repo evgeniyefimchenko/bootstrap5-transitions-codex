@@ -8,7 +8,7 @@
   "catalog": ".agents/skills/bootstrap5-transitions/references/catalog.md",
   "attributesReference": ".agents/skills/bootstrap5-transitions/references/data-bsx-attributes.md",
   "snippetsDir": ".agents/skills/bootstrap5-transitions/snippets/",
-  "runtimeJs": "src/bootstrap5-transitions.js",
+  "runtimeJs": ".agents/skills/bootstrap5-transitions/assets/js/bootstrap5-transitions.js",
   "categories": [
     "entrance",
     "exit",
