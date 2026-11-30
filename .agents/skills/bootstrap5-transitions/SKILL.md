@@ -24,6 +24,9 @@ The goal is not decoration. The goal is to make UI state changes easier to perce
 - Never use `transition: all`.
 - Keep snippets copy-paste friendly, mobile-first, and safe for PHP/Twig/Blade templates.
 - Do not introduce new build tooling.
+- **Always check `Requires JS` in catalog.md before using a snippet.**
+- **Never use `data-bsx-action` without including `bootstrap5-transitions.js`.**
+- **Distinguish `data-bs-*` (Bootstrap) from `data-bsx-*` (this skill).**
 
 ## Bootstrap Compatibility Rules
 
@@ -107,22 +110,106 @@ For dense admin interfaces, prefer:
 11. Use production CSS from `assets/css/bootstrap5-transitions.css`.
 12. Read `references/implementation-rules.md` for component-specific constraints.
 13. Read `references/motion-quality.md`, `references/visual-polish.md`, and `references/color-contrast.md` when adjusting effect behavior or CSS.
-14. Check `Requires JS` in the catalog. When it is `yes`, include or adapt `assets/js/bootstrap5-transitions.js`; never depend on demo-only runtime.
-15. Add custom Vanilla JS only when the runtime behavior does not match the application's state model.
-16. Verify `prefers-reduced-motion`, keyboard access, focus visibility, contrast, ARIA state, and Bootstrap lifecycle.
-17. Report the result using the Before/After format in `references/review-format.md`.
+14. **Check `Requires JS` column in catalog.md:**
+    - If `yes`: you MUST include `<script src="assets/js/bootstrap5-transitions.js"></script>` after Bootstrap bundle
+    - If snippet has `data-bsx-action`: you MUST include the runtime script
+15. Use `references/data-bsx-attributes.md` to understand any `data-bsx-*` attributes in the snippet.
+16. Add custom Vanilla JS only when the runtime behavior does not match the application's state model.
+17. Verify `prefers-reduced-motion`, keyboard access, focus visibility, contrast, ARIA state, and Bootstrap lifecycle.
+18. Report the result using the Before/After format in `references/review-format.md`.
+
+## AI Agent Usage Patterns
+
+### When to use each category
+
+**Entrance effects** (fade-in, slide-up, scale-in):
+- Page load animations for hero sections
+- Modal/dialog appearances
+- Scroll-triggered reveals with Intersection Observer
+- Card grid loading states
+
+**Exit effects** (fade-out, slide-down):
+- Closing modals and dropdowns
+- Removing list items after deletion
+- Toast notification dismissal
+- Page transition out
+
+**Hover effects** (lift, glow, magnetic):
+- Interactive cards in product grids
+- Navigation menu items
+- Button press feedback
+- Table row highlighting
+
+**Scroll effects** (parallax, progress, sticky):
+- Hero section backgrounds
+- Progress indicators
+- Sticky headers/navbars
+- Content reveal on scroll
+
+**Aura effects** (glow, ripple, neon border): ⭐ NEW
+- CTA buttons needing emphasis
+- Featured card highlights
+- Neon/cyberpunk themed designs
+- Decorative glows around icons
+- Active state visual feedback
+
+**Particle effects** (burst, trail, confetti): ⭐ NEW
+- Celebratory moments (success, purchase complete)
+- Interactive background fields
+- Mouse-following decorations
+- Weather-themed pages (snow, rain)
+- Hero section eye-catchers
+
+### Common combinations
+
+**Product card enhancement:**
+```html
+<!-- Entrance + Hover -->
+<div class="card bsx-card-fade-in-up bsx-card-hover-lift">
+  <div class="card-body">...</div>
+</div>
+```
+
+**CTA button with emphasis:**
+```html
+<!-- Aura Glow + Press Feedback -->
+<button class="btn btn-primary bsx-btn-aura-glow bsx-button-press">
+  Buy Now
+</button>
+```
+
+**Success celebration:**
+```html
+<!-- Particle Burst triggered via JS -->
+<div id="success-message" class="alert alert-success">
+  Order placed! 🎉
+</div>
+<script>
+// After AJAX success:
+bootstrap5Transitions.particleBurst(document.getElementById('success-message'));
+</script>
+```
+
+**Form validation with shake:**
+```html
+<div class="mb-3 bsx-form-invalid-shake">
+  <input type="email" class="form-control is-invalid">
+  <div class="invalid-feedback">Invalid email</div>
+</div>
+```
 
 ## Reference Files
 
-- `references/catalog.md` lists all effects, metadata, snippets, and JS requirements.
+- `references/catalog.md` lists all effects, metadata, snippets, and JS requirements. **Check the `Requires JS` column before using any snippet.**
+- `references/data-bsx-attributes.md` documents all `data-bsx-*` attributes, their values, and runtime requirements. **Read this when using snippets with `data-bsx-action`.**
 - `references/decision-table.md` maps common requests to preferred classes.
 - `references/admin-ui-patterns.md` covers dense admin, CRUD, filter, save, and error scenarios.
 - `references/codex-recipes.md` contains reusable prompting recipes.
 - `references/implementation-rules.md` defines component-specific Bootstrap constraints.
 - `references/review-format.md` defines the expected Before/After report shape.
 - `assets/css/bootstrap5-transitions.css` imports all production CSS.
-- `assets/js/bootstrap5-transitions.js` is the only reusable production runtime.
-- `snippets/core/` and `snippets/extended/` contain copy-paste Bootstrap 5 snippets.
+- `assets/js/bootstrap5-transitions.js` is the only reusable production runtime. **Required for all snippets with `data-bsx-action` or `Requires JS: yes`.**
+- `snippets/core/` and `snippets/extended/` contain copy-paste Bootstrap 5 snippets. **Check for `<!-- Requires bootstrap5-transitions.js -->` comment at the top.**
 
 ## Avoid
 
@@ -134,6 +221,8 @@ For dense admin interfaces, prefer:
 - Do not use demo-only runtime as an application dependency.
 - Do not add new production dependencies, build tools, or framework-specific code.
 - Do not make motion the only signal for validation, loading, success, or error state.
+- **Do not confuse `data-bs-*` (Bootstrap) with `data-bsx-*` (this skill).**
+- **Do not use snippets with `<!-- Requires bootstrap5-transitions.js -->` comment without including the script.**
 
 ## Review Output Format
 

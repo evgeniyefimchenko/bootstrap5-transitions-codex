@@ -1,0 +1,59 @@
+{
+  "name": "bootstrap5-transitions",
+  "version": "1.0.0",
+  "description": "AI-ready skill for Bootstrap 5 transitions and special effects (entrance, exit, hover, scroll, aura, particles)",
+  "author": "evgeniyefimchenko",
+  "repository": "https://github.com/evgeniyefimchenko/bootstrap5-transitions-codex",
+  "skillFile": ".agents/skills/bootstrap5-transitions/SKILL.md",
+  "catalog": ".agents/skills/bootstrap5-transitions/references/catalog.md",
+  "attributesReference": ".agents/skills/bootstrap5-transitions/references/data-bsx-attributes.md",
+  "snippetsDir": ".agents/skills/bootstrap5-transitions/snippets/",
+  "runtimeJs": "src/bootstrap5-transitions.js",
+  "categories": [
+    "entrance",
+    "exit",
+    "hover",
+    "scroll",
+    "aura",
+    "particle"
+  ],
+  "requiresBootstrap": true,
+  "bootstrapVersion": ">=5.0",
+  "tags": [
+    "animation",
+    "transition",
+    "ui",
+    "effects",
+    "bootstrap5",
+    "aura",
+    "particles",
+    "glow",
+    "hover-effects",
+    "scroll-animations"
+  ],
+  "aiInstructions": {
+    "howToUse": [
+      "1. Read SKILL.md for usage patterns and guidelines",
+      "2. Consult catalog.md to find appropriate effects by category",
+      "3. Check data-bsx-attributes.md for available attributes and their meanings",
+      "4. Copy relevant snippets from snippets/ directory",
+      "5. Include src/bootstrap5-transitions.js if using JS-dependent effects",
+      "6. Add HTML comments noting JS dependencies in copied snippets"
+    ],
+    "whenToUseEachCategory": {
+      "entrance": "Page load animations, modal appearances, scroll-triggered reveals",
+      "exit": "Closing modals, removing elements, page transitions out",
+      "hover": "Interactive cards, buttons, navigation items",
+      "scroll": "Parallax effects, progress indicators, sticky headers",
+      "aura": "Hero sections, CTA highlights, decorative glows, neon styling",
+      "particle": "Backgrounds, celebrations, interactive fields, weather effects"
+    },
+    "importantNotes": [
+      "Always check 'Requires JS' column before copying - some effects need runtime",
+      "Prefer CSS-only effects when possible for better performance",
+      "For heavy particle effects, consider mobile performance impact",
+      "Use graceful degradation: elements should be visible even without JS",
+      "Combine entrance + hover effects for rich card interactions"
+    ]
+  }
+}

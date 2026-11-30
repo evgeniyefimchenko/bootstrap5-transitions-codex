@@ -1,0 +1,54 @@
+<!-- Bootstrap 5 Fireflies Effect -->
+<!-- CSS-only with static HTML structure (no JS needed for basic effect) -->
+
+<div class="bsx-fireflies bg-dark text-white p-5 rounded" style="min-height: 250px;">
+  <h5>Night Scene</h5>
+  <p>Floating fireflies create ambient atmosphere.</p>
+  
+  <!-- Add multiple firefly elements -->
+  <span class="bsx-firefly"></span>
+  <span class="bsx-firefly"></span>
+  <span class="bsx-firefly"></span>
+  <span class="bsx-firefly"></span>
+  <span class="bsx-firefly"></span>
+</div>
+
+<!-- Alternative: Generate with minimal inline script -->
+<div class="bsx-fireflies mt-4 bg-secondary text-white p-5 rounded position-relative overflow-hidden">
+  <h6>Dynamic Fireflies</h6>
+  <p>More natural randomness using JavaScript generation.</p>
+</div>
+
+<script>
+// Optional: Enhanced version with random positioning
+document.querySelectorAll('.bsx-fireflies').forEach(container => {
+  if (!container.hasChildNodes() || container.children.length <= 2) {
+    // Only add if not manually placed
+    for (let i = 0; i < 8; i++) {
+      const firefly = document.createElement('span');
+      firefly.className = 'bsx-firefly';
+      firefly.style.top = Math.random() * 100 + '%';
+      firefly.style.left = Math.random() * 100 + '%';
+      firefly.style.animationDelay = Math.random() * 4 + 's';
+      container.appendChild(firefly);
+    }
+  }
+});
+</script>
+
+<style>
+/* Customize firefly appearance */
+.bsx-firefly {
+  width: 3px;
+  height: 3px;
+  background: #ffeb3b;
+  box-shadow: 
+    0 0 4px #ffeb3b,
+    0 0 8px rgba(255, 235, 59, 0.6);
+}
+</style>
+
+<!-- 
+✅ Basic CSS-only version works without JavaScript!
+🔄 For dynamic/random placement, include the optional script above.
+-->

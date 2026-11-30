@@ -1,0 +1,244 @@
+<!-- Bootstrap 5 Particle Effects -->
+<!-- Some effects require bootstrap5-transitions.js runtime -->
+
+/* ========================================
+   PARTICLE BURST - Celebration effect (Requires JS)
+   Triggered via: bootstrap5Transitions.particleBurst(element)
+   ======================================== */
+.bsx-particle-container {
+  position: relative;
+  overflow: visible;
+}
+
+.bsx-particle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bs-primary);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.bsx-particle--success { background: var(--bs-success); }
+.bsx-particle--danger { background: var(--bs-danger); }
+.bsx-particle--warning { background: var(--bs-warning); }
+.bsx-particle--info { background: var(--bs-info); }
+
+@keyframes bsx-particle-burst {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--bsx-particle-x), var(--bsx-particle-y)) scale(0);
+    opacity: 0;
+  }
+}
+
+/* ========================================
+   BUBBLE FLOAT - Rising bubbles (CSS-only)
+   ======================================== */
+.bsx-bubble-float {
+  position: relative;
+  overflow: hidden;
+}
+
+.bsx-bubble-float::before,
+.bsx-bubble-float::after {
+  content: '';
+  position: absolute;
+  bottom: -20px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  box-shadow: 
+    inset 0 0 5px rgba(255, 255, 255, 0.5),
+    0 0 10px rgba(255, 255, 255, 0.3);
+  animation: bsx-bubble-rise 4s ease-in infinite;
+}
+
+.bsx-bubble-float::before {
+  left: 20%;
+  animation-delay: 0s;
+}
+
+.bsx-bubble-float::after {
+  left: 60%;
+  width: 10px;
+  height: 10px;
+  animation-delay: 1.5s;
+  animation-duration: 3s;
+}
+
+@keyframes bsx-bubble-rise {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.7;
+  }
+  90% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(-100vh) scale(1.2);
+    opacity: 0;
+  }
+}
+
+/* ========================================
+   FIREFLIES - Glowing dots (CSS + minimal JS for spawn)
+   ======================================== */
+.bsx-fireflies {
+  position: relative;
+  min-height: 200px;
+}
+
+.bsx-firefly {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffeb3b;
+  box-shadow: 
+    0 0 6px #ffeb3b,
+    0 0 12px #ffeb3b,
+    0 0 18px rgba(255, 235, 59, 0.5);
+  animation: bsx-firefly-float 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes bsx-firefly-float {
+  0%, 100% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.8;
+  }
+  50% {
+    transform: translate(30px, -40px);
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.8;
+  }
+}
+
+/* Randomize firefly positions with nth-child */
+.bsx-firefly:nth-child(1) { animation-delay: 0s; top: 20%; left: 10%; }
+.bsx-firefly:nth-child(2) { animation-delay: 1s; top: 60%; left: 30%; }
+.bsx-firefly:nth-child(3) { animation-delay: 2s; top: 40%; left: 70%; }
+.bsx-firefly:nth-child(4) { animation-delay: 3s; top: 80%; left: 50%; }
+.bsx-firefly:nth-child(5) { animation-delay: 4s; top: 30%; left: 85%; }
+
+/* ========================================
+   SNOW FALL - CSS-only snowflakes
+   ======================================== */
+.bsx-snowfall {
+  position: relative;
+  overflow: hidden;
+  min-height: 300px;
+}
+
+.bsx-snowflake {
+  position: absolute;
+  top: -10px;
+  color: white;
+  font-size: 1em;
+  user-select: none;
+  text-shadow: 0 0 5px rgba(255, 255, 255, 0.7);
+  animation: bsx-snow-drop linear infinite;
+}
+
+.bsx-snowflake::before {
+  content: '❄';
+}
+
+@keyframes bsx-snow-drop {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100vh) rotate(360deg);
+    opacity: 0.3;
+  }
+}
+
+/* Multiple snowflakes with different timings */
+.bsx-snowfall .bsx-snowflake:nth-child(1) { left: 5%; animation-duration: 8s; animation-delay: 0s; }
+.bsx-snowfall .bsx-snowflake:nth-child(2) { left: 15%; animation-duration: 10s; animation-delay: 2s; }
+.bsx-snowfall .bsx-snowflake:nth-child(3) { left: 25%; animation-duration: 7s; animation-delay: 4s; }
+.bsx-snowfall .bsx-snowflake:nth-child(4) { left: 35%; animation-duration: 9s; animation-delay: 1s; }
+.bsx-snowfall .bsx-snowflake:nth-child(5) { left: 45%; animation-duration: 11s; animation-delay: 3s; }
+.bsx-snowfall .bsx-snowflake:nth-child(6) { left: 55%; animation-duration: 8s; animation-delay: 5s; }
+.bsx-snowfall .bsx-snowflake:nth-child(7) { left: 65%; animation-duration: 10s; animation-delay: 2s; }
+.bsx-snowfall .bsx-snowflake:nth-child(8) { left: 75%; animation-duration: 7s; animation-delay: 4s; }
+.bsx-snowfall .bsx-snowflake:nth-child(9) { left: 85%; animation-duration: 9s; animation-delay: 1s; }
+.bsx-snowfall .bsx-snowflake:nth-child(10) { left: 95%; animation-duration: 11s; animation-delay: 3s; }
+
+/* ========================================
+   CONFETTI RAIN - Requires JS for full effect
+   ======================================== */
+.bsx-confetti-piece {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--bs-primary);
+  animation: bsx-confetti-fall 3s linear forwards;
+  pointer-events: none;
+}
+
+.bsx-confetti-piece:nth-child(3n) { background: var(--bs-success); }
+.bsx-confetti-piece:nth-child(3n+1) { background: var(--bs-warning); }
+.bsx-confetti-piece:nth-child(3n+2) { background: var(--bs-danger); }
+
+@keyframes bsx-confetti-fall {
+  0% {
+    transform: translateY(-100px) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .bsx-bubble-float::before,
+  .bsx-bubble-float::after,
+  .bsx-firefly,
+  .bsx-snowflake,
+  .bsx-confetti-piece {
+    animation: none !important;
+    display: none !important;
+  }
+  
+  /* Fallback: show static decorative elements */
+  .bsx-aura-glow {
+    opacity: 0.3;
+  }
+}
+
+/* Performance hint: use GPU acceleration */
+.bsx-particle,
+.bsx-firefly,
+.bsx-snowflake,
+.bsx-confetti-piece {
+  will-change: transform, opacity;
+}
+
+/* Dark mode adjustments */
+[data-bs-theme="dark"] .bsx-bubble-float::before,
+[data-bs-theme="dark"] .bsx-bubble-float::after {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+[data-bs-theme="dark"] .bsx-snowflake {
+  color: rgba(255, 255, 255, 0.8);
+}

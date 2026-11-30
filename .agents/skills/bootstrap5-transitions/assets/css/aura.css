@@ -1,0 +1,210 @@
+<!-- Bootstrap 5 Aura Effects - CSS-only -->
+<!-- No JavaScript required for these effects -->
+
+:root {
+  --bsx-aura-color-primary: rgba(13, 110, 253, 0.4);
+  --bsx-aura-color-success: rgba(25, 135, 84, 0.4);
+  --bsx-aura-color-danger: rgba(220, 53, 69, 0.4);
+  --bsx-aura-color-warning: rgba(255, 193, 7, 0.4);
+  --bsx-aura-color-info: rgba(13, 202, 240, 0.4);
+  --bsx-aura-blur: 20px;
+  --bsx-aura-scale: 1.05;
+}
+
+/* ========================================
+   AURA GLOW - Pulsating radial glow
+   ======================================== */
+.bsx-aura-glow {
+  position: relative;
+  isolation: isolate;
+}
+
+.bsx-aura-glow::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  background: radial-gradient(
+    circle at center,
+    var(--bsx-aura-color-primary) 0%,
+    transparent 70%
+  );
+  border-radius: inherit;
+  z-index: -1;
+  opacity: 0.5;
+  animation: bsx-aura-pulse 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes bsx-aura-pulse {
+  0%, 100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(var(--bsx-aura-scale));
+  }
+}
+
+/* Color variants */
+.bsx-aura-glow-success::before {
+  background: radial-gradient(circle, var(--bsx-aura-color-success) 0%, transparent 70%);
+}
+
+.bsx-aura-glow-danger::before {
+  background: radial-gradient(circle, var(--bsx-aura-color-danger) 0%, transparent 70%);
+}
+
+.bsx-aura-glow-warning::before {
+  background: radial-gradient(circle, var(--bsx-aura-color-warning) 0%, transparent 70%);
+}
+
+.bsx-aura-glow-info::before {
+  background: radial-gradient(circle, var(--bsx-aura-color-info) 0%, transparent 70%);
+}
+
+/* ========================================
+   AURA BORDER - Animated gradient border
+   ======================================== */
+.bsx-aura-border {
+  position: relative;
+  border: 2px solid transparent !important;
+  background: 
+    linear-gradient(var(--bs-body-bg), var(--bs-body-bg)) padding-box,
+    linear-gradient(
+      45deg,
+      var(--bs-primary),
+      var(--bs-info),
+      var(--bs-success),
+      var(--bs-warning),
+      var(--bs-danger)
+    ) border-box;
+  animation: bsx-aura-border-rotate 4s linear infinite;
+}
+
+@keyframes bsx-aura-border-rotate {
+  0% { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+
+/* ========================================
+   AURA SHADOW - Soft pulsating box-shadow
+   ======================================== */
+.bsx-aura-shadow {
+  box-shadow: 0 0 20px var(--bsx-aura-color-primary);
+  animation: bsx-aura-shadow-pulse 2.5s ease-in-out infinite;
+  transition: box-shadow var(--bsx-duration-md) var(--bsx-ease-out);
+}
+
+.bsx-aura-shadow:hover {
+  box-shadow: 0 0 30px var(--bsx-aura-color-primary);
+}
+
+@keyframes bsx-aura-shadow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 20px var(--bsx-aura-color-primary);
+  }
+  50% {
+    box-shadow: 0 0 35px var(--bsx-aura-color-primary);
+  }
+}
+
+/* Color variants */
+.bsx-aura-shadow-success {
+  box-shadow: 0 0 20px var(--bsx-aura-color-success);
+}
+
+.bsx-aura-shadow-danger {
+  box-shadow: 0 0 20px var(--bsx-aura-color-danger);
+}
+
+/* ========================================
+   NEON AURA - Cyberpunk multi-layer glow
+   ======================================== */
+.bsx-neon-aura {
+  position: relative;
+  text-shadow:
+    0 0 5px currentColor,
+    0 0 10px currentColor,
+    0 0 15px var(--bs-primary),
+    0 0 20px var(--bs-primary);
+  animation: bsx-neon-flicker 2s ease-in-out infinite alternate;
+}
+
+.bsx-neon-aura::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 2px solid var(--bs-primary);
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 10px var(--bsx-aura-color-primary),
+    0 0 10px var(--bsx-aura-color-primary);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+@keyframes bsx-neon-flicker {
+  0%, 100% {
+    text-shadow:
+      0 0 5px currentColor,
+      0 0 10px currentColor,
+      0 0 15px var(--bs-primary),
+      0 0 20px var(--bs-primary);
+  }
+  50% {
+    text-shadow:
+      0 0 2px currentColor,
+      0 0 5px currentColor,
+      0 0 8px var(--bs-primary),
+      0 0 12px var(--bs-primary);
+  }
+}
+
+/* ========================================
+   AURA RIPPLE - Click ripple effect (CSS-only approximation)
+   Note: For full interactive ripple, use JS runtime
+   ======================================== */
+.bsx-aura-ripple {
+  position: relative;
+  overflow: hidden;
+}
+
+.bsx-aura-ripple::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: var(--bsx-aura-color-primary);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bsx-aura-ripple:active::after {
+  width: 300px;
+  height: 300px;
+  opacity: 0.3;
+  transition: width 0.6s, height 0.6s, opacity 0.6s;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .bsx-aura-glow::before,
+  .bsx-aura-border,
+  .bsx-aura-shadow,
+  .bsx-neon-aura {
+    animation: none !important;
+  }
+  
+  .bsx-aura-glow::before {
+    opacity: 0.3;
+  }
+  
+  .bsx-aura-shadow {
+    box-shadow: 0 0 15px var(--bsx-aura-color-primary);
+  }
+}

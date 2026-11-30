@@ -75,7 +75,9 @@ extended  — дополнительные эффекты для более сп
 
 ## Быстрое подключение
 
-Подключите CSS:
+### Вариант 1: Локальные файлы (рекомендуется)
+
+Подключите CSS из установленного skill:
 
 ```html
 <link rel="stylesheet" href=".agents/skills/bootstrap5-transitions/assets/css/bootstrap5-transitions.css">
@@ -91,7 +93,23 @@ extended  — дополнительные эффекты для более сп
 
 Готово. Кнопка получает мягкий press-эффект без дополнительного JavaScript.
 
-Если в каталоге для эффекта указано `Requires JS: yes`, после Bootstrap Bundle подключите runtime:
+### Вариант 2: Через CDN (jsDelivr GitHub)
+
+Для прототипов и демо можно подключить напрямую с GitHub через jsDelivr:
+
+```html
+<!-- CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/evgeniyefimchenko/bootstrap5-transitions-codex@main/.agents/skills/bootstrap5-transitions/assets/css/bootstrap5-transitions.css">
+
+<!-- JS runtime (только если используете эффекты с Requires JS: yes) -->
+<script src="https://cdn.jsdelivr.net/gh/evgeniyefimchenko/bootstrap5-transitions-codex@main/.agents/skills/bootstrap5-transitions/assets/js/bootstrap5-transitions.js"></script>
+```
+
+⚠️ **Важно:** Для production используйте локальную копию файлов. CDN подходит только для быстрых экспериментов.
+
+### Если эффект требует JavaScript
+
+Когда в каталоге для эффекта указано `Requires JS: yes`, после Bootstrap Bundle подключите runtime:
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
@@ -99,6 +117,8 @@ extended  — дополнительные эффекты для более сп
 ```
 
 Runtime обслуживает только необходимые состояния: показ toast, loading/success кнопок, изменение строк и счётчиков, drag-состояние файла и scroll reveal. `demo/assets/js/demo.js` нужен только странице каталога и не должен подключаться в приложении.
+
+**Graceful Degradation:** Все элементы остаются видимыми даже без JS — просто анимация не воспроизведется.
 
 ## Пример: модальное окно
 
@@ -192,6 +212,11 @@ bsx-skeleton-shimmer
 
 Проект рассчитан на Bootstrap 5.3 и обычную Bootstrap-разметку.
 
+**Требования:**
+- Bootstrap 5.0+ (рекомендуется 5.3)
+- Vanilla JS (без зависимостей кроме Bootstrap CSS/Bundle)
+- Современные браузеры: Chrome 90+, Firefox 88+, Safari 14+, Edge 90+
+
 Поддерживаются:
 
 * Bootstrap 5.3;
@@ -199,6 +224,12 @@ bsx-skeleton-shimmer
 * PHP-шаблоны;
 * Twig и Blade;
 * Vanilla JS для эффектов, которым требуется изменение состояния.
+
+**Не требуется:**
+- Node.js / npm build process
+- jQuery или другие библиотеки
+- Webpack/Vite/Rollup
+- CSS preprocessors (Sass/Less)
 
 ## Важное отличие
 
@@ -243,6 +274,41 @@ risk: safe
 ```
 
 Он нужен для того, чтобы Codex мог сам выбирать подходящие Bootstrap 5 transition-паттерны при работе с проектом.
+
+### 🤖 AI Auto-Discovery Support
+
+**Новое!** Добавлен манифест `.ai-skill.json` в корень проекта для автоматического обнаружения скилла AI-агентами:
+
+```json
+{
+  "name": "bootstrap5-transitions",
+  "version": "1.0.0",
+  "skillFile": ".agents/skills/bootstrap5-transitions/SKILL.md",
+  "catalog": ".agents/skills/bootstrap5-transitions/references/catalog.md",
+  "snippetsDir": ".agents/skills/bootstrap5-transitions/snippets/",
+  "runtimeJs": "src/bootstrap5-transitions.js"
+}
+```
+
+Теперь любой AI-агент (Claude, Cursor, GitHub Copilot) может:
+1. Прочитать `.ai-skill.json` → понять структуру проекта
+2. Автоматически найти SKILL.md и catalog.md
+3. Выбрать нужные сниппеты из snippets/
+4. Подключить runtime JS если требуется
+
+### Как агент должен подключать скилл
+
+**Сценарий:** Пользователь говорит *"Подключи этот skill https://github.com/evgeniyefimchenko/bootstrap5-transitions-codex"*
+
+**Шаги агента:**
+1. Клонирует репозиторий или читает через GitHub API
+2. Читает `.ai-skill.json` → получает карту проекта
+3. Открывает `SKILL.md` → изучает инструкции и паттерны
+4. Смотрит `catalog.md` → выбирает эффекты по категории
+5. Проверяет `data-bsx-attributes.md` → понимает атрибуты
+6. Копирует подходящие сниппеты из `snippets/`
+7. Если эффект требует JS → добавляет комментарий и подключает runtime
+8. Проверяет graceful degradation → элементы видны без JS
 
 Пример задачи для Codex:
 

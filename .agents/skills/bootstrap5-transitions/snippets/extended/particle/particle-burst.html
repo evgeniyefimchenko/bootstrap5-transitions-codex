@@ -1,0 +1,44 @@
+<!-- Bootstrap 5 Particle Burst Effect -->
+<!-- Requires bootstrap5-transitions.js runtime -->
+
+<div class="alert alert-success bsx-particle-container" id="successMessage">
+  🎉 Order placed successfully!
+</div>
+
+<button class="btn btn-primary mt-3" onclick="triggerCelebration()">
+  Complete Purchase
+</button>
+
+<script>
+// Make sure bootstrap5-transitions.js is loaded before this script
+function triggerCelebration() {
+  const element = document.getElementById('successMessage');
+  
+  // Graceful degradation: check if runtime exists
+  if (window.bootstrap5Transitions && window.bootstrap5Transitions.particleBurst) {
+    bootstrap5Transitions.particleBurst(element, {
+      count: 20,
+      colors: ['#ffc107', '#198754', '#0dcaf0'],
+      spread: 100
+    });
+  } else {
+    console.warn('bootstrap5-transitions.js not loaded. Particle effect skipped.');
+    // Fallback: just show the message without animation
+    element.style.display = 'block';
+  }
+}
+</script>
+
+<style>
+/* Optional: customize particle appearance */
+.bsx-particle {
+  width: 6px;
+  height: 6px;
+}
+</style>
+
+<!-- 
+⚠️ IMPORTANT: This snippet requires JavaScript runtime!
+Add to your HTML after Bootstrap bundle:
+<script src=".agents/skills/bootstrap5-transitions/assets/js/bootstrap5-transitions.js"></script>
+-->
